@@ -6,19 +6,20 @@
 \usage{
 etn_unify_sensor_type(
   x,
-  pressure = c("Pressure", "p", "P", "Depth", "D"),
+  depth = c("Pressure", "p", "P", "Depth", "D"),
   temperature = c("temp", "T", "T(A)", "T(D)", "Temperature"),
   acceleration = c("acceleration", "Acceleration", "A"),
   motion = c("Motion", "M(A)", "M(D)"),
   digestion = c("Digestion", "digestion"),
   conductivity = c("Conductivity"),
+  pressure = c(""),
   emf = c("EMF")
 )
 }
 \arguments{
 \item{x}{Character vector of sensor type labels, e.g. \code{tags$sensor_type}.}
 
-\item{pressure}{Character vector of labels representing pressure sensors.}
+\item{depth}{Character vector of labels representing depth sensors.}
 
 \item{temperature}{Character vector of labels representing temperature sensors.}
 
@@ -29,6 +30,8 @@ etn_unify_sensor_type(
 \item{digestion}{Character vector of labels representing digestion sensors.}
 
 \item{conductivity}{Character vector of labels representing conductivity sensors.}
+
+\item{pressure}{Character vector of labels representing pressure sensors.}
 
 \item{emf}{Character vector of labels representing EMF sensors.}
 }

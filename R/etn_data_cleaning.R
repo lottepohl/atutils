@@ -90,12 +90,13 @@ etn_remove_double_cols <- function(df, exclude = "comments") {
 #' can be customized through function arguments.
 #'
 #' @param x Character vector of sensor type labels, e.g. `tags$sensor_type`.
-#' @param pressure Character vector of labels representing pressure sensors.
+#' @param depth Character vector of labels representing depth sensors.
 #' @param temperature Character vector of labels representing temperature sensors.
 #' @param acceleration Character vector of labels representing acceleration sensors.
 #' @param motion Character vector of labels representing motion sensors.
 #' @param digestion Character vector of labels representing digestion sensors.
 #' @param conductivity Character vector of labels representing conductivity sensors.
+#' @param pressure Character vector of labels representing pressure sensors.
 #' @param emf Character vector of labels representing EMF sensors.
 #'
 #' @return A character vector containing standardized sensor type labels.
@@ -117,22 +118,24 @@ etn_remove_double_cols <- function(df, exclude = "comments") {
 #' @export
 etn_unify_sensor_type <- function(
     x,
-    pressure = c("Pressure", "p", "P", "Depth", "D"),
+    depth = c("Pressure", "p", "P", "Depth", "D"),
     temperature = c("temp", "T", "T(A)", "T(D)", "Temperature"),
     acceleration = c("acceleration", "Acceleration", "A"),
     motion = c("Motion", "M(A)", "M(D)"),
     digestion = c("Digestion", "digestion"),
     conductivity = c("Conductivity"),
+    pressure = c(""),
     emf = c("EMF")
 ) {
 
   sensor_types <- list(
-    pressure = pressure,
+    depth = depth,
     temperature = temperature,
     acceleration = acceleration,
     motion = motion,
     digestion = digestion,
     conductivity = conductivity,
+    pressure = pressure,
     emf = emf
   )
 
@@ -141,4 +144,65 @@ etn_unify_sensor_type <- function(
   }
 
   x
+}
+
+#' Assign Standard Units to ETN Sensor Types
+#'
+#' Assigns a standard measurement unit to each recognised ETN sensor type.
+#' Sensor types must be standardised beforehand using [etn_unify_sensor_type()].
+#'
+#' @param x A character vector of standardised sensor types.
+#'   Supported values are `"depth"`, `"temperature"`, `"acceleration"`,
+#'   `"motion"`, `"digestion"`, `"conductivity"`, `"pressure"` and `"emf"`.
+#' @param depth Default unit for depth sensors. Defaults to `"m"`.
+#' @param temperature Default unit for temperature sensors.
+#'   Defaults to `"degree Celsius"`.
+#' @param acceleration Default unit for acceleration sensors.
+#'   Defaults to `"m/s^2"`.
+#' @param motion Default unit for motion sensors. Defaults to `NA`.
+#' @param digestion Default unit for digestion sensors. Defaults to `NA`.
+#' @param conductivity Default unit for conductivity sensors. Defaults to `NA`.
+#' @param pressure Default unit for pressure sensors. Defaults to `NA`.
+#' @param emf Default unit for EMF sensors. Defaults to `NA`.
+#'
+#' @return A character vector containing the corresponding measurement units.
+#'   Unrecognised or missing sensor types return `NA`.
+#'
+#' @examples
+#' sensor_type <- c("depth", "temperature", "acceleration", "motion")
+#'
+#' etn_sensor_unit(sensor_type)
+#'
+#' # Customise default units
+#' etn_sensor_unit(
+#'   sensor_type,
+#'   depth = "m",
+#'   temperature = "C"
+#' )
+#'
+#' @export
+etn_sensor_unit <- function(
+    x,
+    depth = "m",
+    temperature = "Celsius",
+    acceleration = "m/s^2", #alternatives: m/s²,  m·s⁻²
+    motion = NA_character_,
+    digestion = NA_character_,
+    conductivity = NA_character_,
+    pressure = NA_character_,
+    emf = "micro Tesla" #µT
+) {
+
+  units <- c(
+    depth = depth,
+    temperature = temperature,
+    acceleration = acceleration,
+    motion = motion,
+    digestion = digestion,
+    conductivity = conductivity,
+    pressure = pressure,
+    emf = emf
+  )
+
+  unname(units[x])
 }
