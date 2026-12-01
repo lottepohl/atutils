@@ -83,17 +83,62 @@ etn_remove_double_cols <- function(df, exclude = "comments") {
 # animal_clean <- clean_comma_cols(animal)
 # animal_clean <- clean_comma_cols(animal, exclude = c("comments", "tagging_methodology"))
 
-#' #' Keep first entry of comma-separated cell entries of etn animals df
-#' #'
-#' #' @param animals animals df from etn database
-#' #'
-#' #' @returns df with first entry of columns tag_serial_number, tag_type, tag_subtype, acoustic_tag_id
-#' #' @export
-#' #'
-#' etn_remove_double_cols <- function(animals){
-#'   animals$tag_serial_number <- gsub(",.*","", animals$tag_serial_number)
-#'   animals$tag_type <- gsub(",.*","", animals$tag_type)
-#'   animals$tag_subtype <- gsub(",.*","", animals$tag_subtype)
-#'   animals$acoustic_tag_id <- gsub(",.*","", animals$acoustic_tag_id)
-#'   return(animals)
-#' }
+#' Unify sensor types
+#'
+#' Standardizes sensor type labels into a consistent set of lowercase
+#' categories. The mapping of individual sensor labels to categories
+#' can be customized through function arguments.
+#'
+#' @param x Character vector of sensor type labels, e.g. `tags$sensor_type`.
+#' @param pressure Character vector of labels representing pressure sensors.
+#' @param temperature Character vector of labels representing temperature sensors.
+#' @param acceleration Character vector of labels representing acceleration sensors.
+#' @param motion Character vector of labels representing motion sensors.
+#' @param digestion Character vector of labels representing digestion sensors.
+#' @param conductivity Character vector of labels representing conductivity sensors.
+#' @param emf Character vector of labels representing EMF sensors.
+#'
+#' @return A character vector containing standardized sensor type labels.
+#'
+#' @details
+#' Matching is case-insensitive and ignores leading and trailing whitespace.
+#' Missing values (`NA`) are preserved. Unrecognized sensor types are
+#' returned unchanged.
+#'
+#' @examples
+#' etn_unify_sensor_type(c("Pressure", "p", "T", "M(A)", "unknown", NA))
+#'
+#' # Customize sensor mappings
+#' etn_unify_sensor_type(
+#'   c("Pressure", "D", "T"),
+#'   pressure = c("Pressure", "p", "P", "D")
+#' )
+#'
+#' @export
+etn_unify_sensor_type <- function(
+    x,
+    pressure = c("Pressure", "p", "P", "Depth", "D"),
+    temperature = c("temp", "T", "T(A)", "T(D)", "Temperature"),
+    acceleration = c("acceleration", "Acceleration", "A"),
+    motion = c("Motion", "M(A)", "M(D)"),
+    digestion = c("Digestion", "digestion"),
+    conductivity = c("Conductivity"),
+    emf = c("EMF")
+) {
+
+  sensor_types <- list(
+    pressure = pressure,
+    temperature = temperature,
+    acceleration = acceleration,
+    motion = motion,
+    digestion = digestion,
+    conductivity = conductivity,
+    emf = emf
+  )
+
+  for (type in names(sensor_types)) {
+    x[tolower(trimws(x)) %in% tolower(sensor_types[[type]])] <- type
+  }
+
+  x
+}
