@@ -61,8 +61,8 @@ kaltoa_write_run_info <- function(settings, folder, note = NULL) {
 #'
 #' @param root Character. Folder that contains the run folders, e.g.
 #'   `paths$data$exploration`.
-#' @param load_run Character. Name of the run folder (the run ID), or
-#'   `"latest"` for the run whose `file` was modified most recently.
+#' @param load_run Character. A run ID, the hash at the end of a run ID, or
+#'   `"latest"`.
 #' @param file Character. Name of the `.rds` file in the run folder. Defaults
 #'   to `"result.rds"`.
 #'
@@ -87,14 +87,32 @@ kaltoa_write_run_info <- function(settings, folder, note = NULL) {
 #'
 #' @export
 kaltoa_load_run_result <- function(root, load_run, file = "result.rds") {
-  stopifnot(is.character(load_run), length(load_run) == 1, !is.na(load_run))
+  stopifnot(is.character(load_run), length(load_run) == 1,
+            !is.na(load_run), nzchar(load_run))
+
+  runs <- list.dirs(root, recursive = FALSE)
 
   if (load_run == "latest") {
-    files <- Sys.glob(file.path(root, "*", file))
+    files <- file.path(runs, file)
+    files <- files[file.exists(files)]
     if (!length(files)) stop("No saved runs with ", file, " in ", root, call. = FALSE)
     path <- files[which.max(file.mtime(files))]
+
   } else {
-    path <- file.path(root, load_run, file)
+    # exact run ID first, otherwise folders ending in the hash
+    match <- runs[basename(runs) == load_run]
+    # if (!length(match)) match <- runs[endsWith(basename(runs), load_run)]
+    if (!length(match)) match <- runs[grepl(load_run, basename(runs), fixed = TRUE)] # search hash anywhere in folder name
+
+    if (!length(match)) {
+      stop("No run matching '", load_run, "' in ", root, call. = FALSE)
+    }
+    if (length(match) > 1) {
+      stop("Several runs match '", load_run, "', give the full run ID:\n",
+           paste(basename(match), collapse = "\n"), call. = FALSE)
+    }
+
+    path <- file.path(match, file)
     if (!file.exists(path)) stop("File not found: ", path, call. = FALSE)
   }
 

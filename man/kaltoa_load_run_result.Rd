@@ -10,8 +10,8 @@ kaltoa_load_run_result(root, load_run, file = "result.rds")
 \item{root}{Character. Folder that contains the run folders, e.g.
 \code{paths$data$exploration}.}
 
-\item{load_run}{Character. Name of the run folder (the run ID), or
-\code{"latest"} for the run whose \code{file} was modified most recently.}
+\item{load_run}{Character. A run ID, the hash at the end of a run ID, or
+\code{"latest"}.}
 
 \item{file}{Character. Name of the \code{.rds} file in the run folder. Defaults
 to \code{"result.rds"}.}
