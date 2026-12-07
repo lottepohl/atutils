@@ -53,3 +53,51 @@ kaltoa_write_run_info <- function(settings, folder, note = NULL) {
 
   invisible(info)
 }
+
+#' Load the saved result of an earlier run
+#'
+#' Reads an `.rds` file from a run folder inside `root`, so that a workflow
+#' function can return earlier results instead of running again.
+#'
+#' @param root Character. Folder that contains the run folders, e.g.
+#'   `paths$data$exploration`.
+#' @param load_run Character. Name of the run folder (the run ID), or
+#'   `"latest"` for the run whose `file` was modified most recently.
+#' @param file Character. Name of the `.rds` file in the run folder. Defaults
+#'   to `"result.rds"`.
+#'
+#' @return Invisibly, the object stored in `file`. An error is raised if no
+#'   matching file is found.
+#'
+#' @details
+#' `"latest"` is based on the file modification time, not on the run ID. Copying
+#' or re-saving files can therefore change which run is selected. Use an
+#' explicit run ID for reproducible analyses.
+#'
+#' @examples
+#' \dontrun{
+#' expl <- kaltoa_load_run_result(paths$data$exploration, "latest")
+#'
+#' sync <- kaltoa_load_run_result(
+#'   root = paths$data$clock_synchronisation,
+#'   load_run = "<run_id>",
+#'   file = "positioning_inputs.rds"
+#' )
+#' }
+#'
+#' @export
+kaltoa_load_run_result <- function(root, load_run, file = "result.rds") {
+  stopifnot(is.character(load_run), length(load_run) == 1, !is.na(load_run))
+
+  if (load_run == "latest") {
+    files <- Sys.glob(file.path(root, "*", file))
+    if (!length(files)) stop("No saved runs with ", file, " in ", root, call. = FALSE)
+    path <- files[which.max(file.mtime(files))]
+  } else {
+    path <- file.path(root, load_run, file)
+    if (!file.exists(path)) stop("File not found: ", path, call. = FALSE)
+  }
+
+  message("Loading saved results: ", path)
+  invisible(readRDS(path))
+}
