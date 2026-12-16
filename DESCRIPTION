@@ -25,4 +25,10 @@ Imports:
     stats,
     tibble,
     tidyr
+Suggests:
+    ggplot2,
+    ggspatial,
+    htmltools,
+    leaflet,
+    shiny
 Config/roxygen2/version: 8.1.1
