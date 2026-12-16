@@ -1186,7 +1186,7 @@ optimize_receiver_placement <- function(
 
 #' Plot a Finescale Offshore Wind Farm Acoustic Receiver Setup
 #'
-#' Visualises an acoustic receiver deployment in an offshore wind farm,
+#' Visualises an Mooring + acoustic receiver in an offshore wind farm,
 #' optionally including substations, infield cables, export cables and
 #' wind turbines. Receiver locations can be supplied as an `sf` object
 #' containing point geometries or as a data frame with coordinate columns.
@@ -1231,14 +1231,14 @@ optimize_receiver_placement <- function(
 #'   or geometries.
 #' @param detection_radius Optional numeric value specifying the acoustic
 #'   detection radius in metres. Used to generate receiver detection
-#'   buffers when `show_detection_buffers = TRUE`.
+#'   buffers when `show_detection_radius = TRUE`.
 #' @param distance_cables Optional numeric value specifying the cable
 #'   exclusion or buffer distance in metres. Used to generate cable
 #'   buffers when `show_cable_buffers = TRUE`.
 #' @param substation_circles Numeric vector specifying the radii, in metres,
 #'   of concentric circles to display around substations. Defaults to
 #'   `c(100, 200, 300)`.
-#' @param show_detection_buffers Logical. If `TRUE`, detection buffers are
+#' @param show_detection_radius Logical. If `TRUE`, detection buffers are
 #'   displayed around receivers when `detection_radius` is provided.
 #'   Defaults to `TRUE`.
 #' @param show_cable_buffers Logical. If `TRUE`, cable buffers are
@@ -1249,10 +1249,12 @@ optimize_receiver_placement <- function(
 #' @param crs Optional target coordinate reference system for the plot.
 #'   If `NULL`, the CRS is derived from the receiver data. The resulting
 #'   CRS must be projected and use metres.
-#' @param subtitle Optional character string specifying a subtitle for
+#' @param plot_title Optional character  string specifying a title for
+#'   the plot.
+#' @param plot_subtitle Optional character string specifying a plot_subtitle for
 #'   the plot.
 #'
-#' @return A `ggplot` object displaying the acoustic receiver deployment
+#' @return A `ggplot` object displaying the Mooring + acoustic receiver
 #'   and any supplied offshore wind farm infrastructure.
 #'
 #' @examples
@@ -1285,7 +1287,7 @@ optimize_receiver_placement <- function(
 #'   distance_cables = 50,
 #'   substation_circles = c(100, 200, 300),
 #'   padding = 200,
-#'   subtitle = "Finescale acoustic receiver deployment"
+#'   plot_subtitle = "Finescale Mooring + acoustic receiver"
 #' )
 #'
 #' # Plot the receiver output of the placement optimisation directly
@@ -1310,14 +1312,15 @@ plot_finescale_owf_setup <- function(
     infield_cables = NULL,
     export_cables = NULL,
     turbines = NULL,
-    detection_radius = NULL,
-    distance_cables = NULL,
+    detection_radius = 200,
+    distance_cables = 50,
     substation_circles = c(100, 200, 300),
-    show_detection_buffers = TRUE,
+    show_detection_radius = TRUE,
     show_cable_buffers = TRUE,
     padding = 200,
+    plot_title = "Fine-scale acoustic receiver setup",
     crs = NULL,
-    subtitle = NULL
+    plot_subtitle = NULL
 ) {
 
   # 0. check R packages
@@ -1547,7 +1550,7 @@ plot_finescale_owf_setup <- function(
   }
 
   logical_inputs <- list(
-    show_detection_buffers = show_detection_buffers,
+    show_detection_radius = show_detection_radius,
     show_cable_buffers = show_cable_buffers
   )
 
@@ -1690,7 +1693,7 @@ plot_finescale_owf_setup <- function(
 
   receiver_buffer <- NULL
 
-  if (show_detection_buffers &&
+  if (show_detection_radius &&
       !is.null(detection_radius)) {
 
     receiver_buffer <- sf::st_buffer(
@@ -1752,83 +1755,19 @@ plot_finescale_owf_setup <- function(
 
   # 9. Calculate plotting extent ####
 
-  plot_geometries <- list(
-    sf::st_geometry(receivers)
-  )
+  # Bounding box based exclusively on receiver locations
+  bb <- sf::st_bbox(receivers)
 
-  if (!is.null(substations)) {
-    plot_geometries <- c(
-      plot_geometries,
-      list(sf::st_geometry(substations))
-    )
-  }
+  # Apply padding in metres
+  xlim <- unname(c(
+    bb["xmin"] - padding,
+    bb["xmax"] + padding
+  ))
 
-  if (!is.null(infield_cables)) {
-    plot_geometries <- c(
-      plot_geometries,
-      list(sf::st_geometry(infield_cables))
-    )
-  }
-
-  if (!is.null(export_cables)) {
-    plot_geometries <- c(
-      plot_geometries,
-      list(sf::st_geometry(export_cables))
-    )
-  }
-
-  if (!is.null(turbines)) {
-    plot_geometries <- c(
-      plot_geometries,
-      list(sf::st_geometry(turbines))
-    )
-  }
-
-  if (!is.null(receiver_buffer)) {
-    plot_geometries <- c(
-      plot_geometries,
-      list(receiver_buffer)
-    )
-  }
-
-  if (!is.null(cable_buffer)) {
-    plot_geometries <- c(
-      plot_geometries,
-      list(cable_buffer)
-    )
-  }
-
-  if (!is.null(circles)) {
-    plot_geometries <- c(
-      plot_geometries,
-      list(circles)
-    )
-  }
-
-  if (!is.null(circle_labels)) {
-    plot_geometries <- c(
-      plot_geometries,
-      list(sf::st_geometry(circle_labels))
-    )
-  }
-
-  bb <- sf::st_bbox(
-    do.call(c, plot_geometries)
-  )
-
-  xlim <- unname(
-    c(
-      bb["xmin"] - padding,
-      bb["xmax"] + padding
-    )
-  )
-
-  ylim <- unname(
-    c(
-      bb["ymin"] - padding,
-      bb["ymax"] + padding
-    )
-  )
+  ylim <- unname(c(
+    bb["ymin"] - padding,
+    bb["ymax"] + padding
+  ))
 
   # 10. Construct plot ####
 
@@ -1887,7 +1826,7 @@ plot_finescale_owf_setup <- function(
       ggplot2::geom_sf(
         data = receiver_buffer,
         fill = "red",
-        alpha = 0.08,
+        alpha = 0.05,
         color = "red",
         linewidth = 0
       )
@@ -1930,8 +1869,8 @@ plot_finescale_owf_setup <- function(
     ggplot2::geom_sf(
       data = receivers,
       ggplot2::aes(
-        color = "Acoustic receiver deployment",
-        shape = "Acoustic receiver deployment"
+        color = "Mooring + acoustic receiver",
+        shape = "Mooring + acoustic receiver"
       ),
       size = 5.5,
       key_glyph = "point"
@@ -1940,8 +1879,8 @@ plot_finescale_owf_setup <- function(
     ggplot2::geom_sf_text(
       data = receivers,
       ggplot2::aes(label = id),
-      color = "white",
-      fontface = "bold",
+      color = "black",
+      # fontface = "bold",
       size = 2.5
     )
 
@@ -1963,21 +1902,21 @@ plot_finescale_owf_setup <- function(
         !is.null(export_cables)) "Cable",
     if (!is.null(turbines)) "Wind turbine",
     if (!is.null(substations)) "Substation",
-    "Acoustic receiver deployment"
+    "Mooring + acoustic receiver"
   )
 
   legend_colours <- c(
     "Cable" = "darkgrey",
     "Wind turbine" = "black",
     "Substation" = "black",
-    "Acoustic receiver deployment" = "red"
+    "Mooring + acoustic receiver" = "red"
   )
 
   legend_shapes <- c(
     "Cable" = NA,
     "Wind turbine" = 17,
     "Substation" = 15,
-    "Acoustic receiver deployment" = 16
+    "Mooring + acoustic receiver" = 16
   )
 
   plot <- plot +
@@ -2039,8 +1978,8 @@ plot_finescale_owf_setup <- function(
     ) +
 
     ggplot2::labs(
-      title = "Finescale offshore wind farm acoustic receiver setup",
-      subtitle = subtitle
+      title = plot_title,
+      plot_subtitle = plot_subtitle
     ) +
 
     ggplot2::theme_bw() +
@@ -2074,3 +2013,4 @@ plot_finescale_owf_setup <- function(
 
   return(plot)
 }
+

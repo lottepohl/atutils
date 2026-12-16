@@ -14,14 +14,15 @@ plot_finescale_owf_setup(
   infield_cables = NULL,
   export_cables = NULL,
   turbines = NULL,
-  detection_radius = NULL,
-  distance_cables = NULL,
+  detection_radius = 200,
+  distance_cables = 50,
   substation_circles = c(100, 200, 300),
-  show_detection_buffers = TRUE,
+  show_detection_radius = TRUE,
   show_cable_buffers = TRUE,
   padding = 200,
+  plot_title = "Fine-scale acoustic receiver setup",
   crs = NULL,
-  subtitle = NULL
+  plot_subtitle = NULL
 )
 }
 \arguments{
@@ -66,7 +67,7 @@ or geometries.}
 
 \item{detection_radius}{Optional numeric value specifying the acoustic
 detection radius in metres. Used to generate receiver detection
-buffers when \code{show_detection_buffers = TRUE}.}
+buffers when \code{show_detection_radius = TRUE}.}
 
 \item{distance_cables}{Optional numeric value specifying the cable
 exclusion or buffer distance in metres. Used to generate cable
@@ -76,7 +77,7 @@ buffers when \code{show_cable_buffers = TRUE}.}
 of concentric circles to display around substations. Defaults to
 \code{c(100, 200, 300)}.}
 
-\item{show_detection_buffers}{Logical. If \code{TRUE}, detection buffers are
+\item{show_detection_radius}{Logical. If \code{TRUE}, detection buffers are
 displayed around receivers when \code{detection_radius} is provided.
 Defaults to \code{TRUE}.}
 
@@ -87,19 +88,22 @@ Defaults to \code{TRUE}.}
 \item{padding}{Numeric value specifying the additional plot margin
 around the spatial features, in metres. Defaults to \code{200}.}
 
+\item{plot_title}{Optional character  string specifying a title for
+the plot.}
+
 \item{crs}{Optional target coordinate reference system for the plot.
 If \code{NULL}, the CRS is derived from the receiver data. The resulting
 CRS must be projected and use metres.}
 
-\item{subtitle}{Optional character string specifying a subtitle for
+\item{plot_subtitle}{Optional character string specifying a plot_subtitle for
 the plot.}
 }
 \value{
-A \code{ggplot} object displaying the acoustic receiver deployment
+A \code{ggplot} object displaying the Mooring + acoustic receiver
 and any supplied offshore wind farm infrastructure.
 }
 \description{
-Visualises an acoustic receiver deployment in an offshore wind farm,
+Visualises an Mooring + acoustic receiver in an offshore wind farm,
 optionally including substations, infield cables, export cables and
 wind turbines. Receiver locations can be supplied as an \code{sf} object
 containing point geometries or as a data frame with coordinate columns.
@@ -143,7 +147,7 @@ p <- plot_finescale_owf_setup(
   distance_cables = 50,
   substation_circles = c(100, 200, 300),
   padding = 200,
-  subtitle = "Finescale acoustic receiver deployment"
+  plot_subtitle = "Finescale Mooring + acoustic receiver"
 )
 
 # Plot the receiver output of the placement optimisation directly
