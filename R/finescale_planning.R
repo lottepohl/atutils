@@ -1095,7 +1095,7 @@ optimize_receiver_placement <- function(
     covers[, best_idx, drop = FALSE]
   )
 
-  levels_k <- setNames(
+  levels_k <- stats::setNames(
     seq_len(min_coverage),
     paste0(">=", seq_len(min_coverage))
   )

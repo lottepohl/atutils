@@ -24,7 +24,9 @@ Imports:
     sf,
     stats,
     tibble,
-    tidyr
+    tidyr,
+    lubridate,
+    plotly
 Suggests:
     ggplot2,
     ggspatial,
